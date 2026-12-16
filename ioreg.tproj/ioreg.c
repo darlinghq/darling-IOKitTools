@@ -30,6 +30,12 @@
 #include <term.h>                                     // (tputs, ...)
 #include <unistd.h>                                   // (getopt, ...)
 
+#if defined(DARLING) && !defined(kIOUserClassesKey)
+// DARLING: the DriverKit user-class keys are not in Darling's IOKit headers, and the
+// property is absent in the guest, so the -y option below simply lists nothing.
+#define kIOUserClassesKey "IOUserClasses"
+#endif
+
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 #define assertion_fatal(e, message) ((void) (__builtin_expect(!(e), 0) ? fprintf(stderr, "ioreg: error: %s.\n", message), exit(1) : 0))
