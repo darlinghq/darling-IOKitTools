@@ -33,7 +33,16 @@ cc ioclasscount.c -o /tmp/ioclasscount -Wall -isysroot /Applications/Xcode.app/C
 #include <mach/mach_vm.h>
 #include <mach/vm_statistics.h>
 
+#ifdef DARLING
+// No perfdata framework: --perfdata is not offered and the writer stays NULL.
+typedef void * pdwriter_t;
+#define pdwriter_open(...) NULL
+#define pdwriter_close(...) ((void)0)
+#define pdwriter_new_value(...) ((void)0)
+#define pdwriter_record_variable_str(...) ((void)0)
+#else
 #include <perfdata/perfdata.h>
+#endif
 
 #include <CoreFoundation/CoreFoundation.h>
 #include <Kernel/IOKit/IOKitDebug.h>
@@ -543,7 +552,11 @@ void usage(void)
 {
     printf("usage: ioclasscount [--track] [--leaks] [--reset] [--start] [--stop]\n");
     printf("                    [--exclude] [--maps=PID] [--size=BYTES] [--capsize=BYTES]\n");
+#ifdef DARLING
+    printf("                    [--ignore=symbol]\n");
+#else
     printf("                    [--perfdata=pdj] [--perfdata-name=name] [--ignore=symbol]\n");
+#endif
     printf("                    [--tag=vmtag] [--zsize=BYTES]\n");
     printf("                    [classname] [...] \n");
 }
@@ -593,8 +606,10 @@ int main(int argc, char ** argv)
         { "leaks",         no_argument,        &command,  kIOTrackingLeaks },
         { "exclude",       no_argument,        &exclude,  true },
         { "ignore",        required_argument,  NULL,      'i'},
+#ifndef DARLING
         { "perfdata",      required_argument,  NULL,      'p' },
         { "perfdata-name", required_argument,  NULL,      'q' },
+#endif
         { "site",          required_argument,  NULL,      't' },
         { "maps",          required_argument,  NULL,      'm' },
         { "size",          required_argument,  NULL,      's' },
